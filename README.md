@@ -1,5 +1,9 @@
 # Aurora Sheet — Curling
 
+[![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/xiaoziwang001/aurora-sheet-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/xiaoziwang001/aurora-sheet-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+
 An original top-down curling game that plays offline in a desktop browser.
 All art is drawn in code on a canvas; all sound is generated in code with
 WebAudio (mutable). No external assets, no network requests, no libraries.
