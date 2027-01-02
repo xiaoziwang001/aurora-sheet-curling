@@ -57,6 +57,8 @@ const S = {
   lastThrowTeam: 0,
   winner: -1,
   shake: 0,
+  impacts: [],           // {x,y,life,strength} collision / scoring rings
+  scoringStones: [],     // stones that counted at the end of the last end
 };
 
 const mouse = { x: HOUSE.x, y: HOUSE.y, down: false };
@@ -98,7 +100,8 @@ function resetMatch() {
 }
 function resetEnd() {
   S.stones = []; S.thrown = [0, 0]; S.turn = firstThrower();
-  S.brushTrail = []; S.power = 0; S.charging = false; S.sweeping = false;
+  S.brushTrail = []; S.impacts = []; S.scoringStones = [];
+  S.power = 0; S.charging = false; S.sweeping = false;
   S.aimAngle = 0; S.spin = 1;
   beginTurn();
 }

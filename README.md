@@ -37,6 +37,11 @@ Sweeping really matters: while you sweep, your stone's friction drops, so it
 runs farther, and its curl is mostly straightened out. The brush and its
 trail on the ice show exactly where you swept.
 
+A plain-language guide sits on the sheet while you line up a throw:
+move to aim, hold to charge, release to throw, hold S to sweep. Stone
+collisions burst an impact ring with a short screen shake, and the stones
+that counted keep a gold halo and +1 badge on the score screen.
+
 The dotted aim guide previews a clean draw at the current power, including
 curl, and the power meter marks the "draw weight" that stops at the button.
 

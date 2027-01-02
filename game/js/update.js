@@ -35,6 +35,9 @@ function update(dt) {
   // Brush trail fades even after the stone stops.
   for (const p of S.brushTrail) p.life -= dt * 1.1;
   S.brushTrail = S.brushTrail.filter(p => p.life > 0);
+  // Impact rings expand and fade.
+  for (const p of S.impacts) p.life -= dt * 1.5;
+  S.impacts = S.impacts.filter(p => p.life > 0);
 }
 
 function updateBrush(dt) {

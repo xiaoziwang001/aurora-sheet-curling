@@ -32,22 +32,28 @@ function shotStone() {
    stone in the house that is closer than the opponent's best. */
 function scoreEnd() {
   const inHouse = liveStones()
-    .map(s => ({ team: s.team, dist: Math.hypot(s.x - HOUSE.x, s.y - HOUSE.y) }))
+    .map(s => ({ team: s.team, stone: s, dist: Math.hypot(s.x - HOUSE.x, s.y - HOUSE.y) }))
     .filter(o => o.dist <= HOUSE.r + STONE_R)
     .sort((a, b) => a.dist - b.dist);
-  if (!inHouse.length) return { team: -1, points: 0 };
+  if (!inHouse.length) return { team: -1, points: 0, stones: [] };
   const team = inHouse[0].team;
   const oppBest = (inHouse.find(o => o.team !== team) || { dist: 1e9 }).dist;
-  const points = inHouse.filter(o => o.team === team && o.dist < oppBest).length;
-  return { team, points };
+  const counting = inHouse.filter(o => o.team === team && o.dist < oppBest);
+  return { team, points: counting.length, stones: counting.map(o => o.stone) };
 }
 
 function finishEnd() {
-  const { team, points } = scoreEnd();
+  const { team, points, stones } = scoreEnd();
   const rec = { a: 0, b: 0 };
   if (team === 0) rec.a = points; else if (team === 1) rec.b = points;
   S.endScores.push(rec);
-  if (team >= 0) { S.score[team] += points; sndScore(); }
+  S.scoringStones = stones;
+  if (team >= 0) {
+    S.score[team] += points; sndScore();
+    // Scoring feedback: gold rings burst from every counting stone.
+    S.shake = Math.max(S.shake, 3);
+    for (const s of stones) S.impacts.push({ x: s.x, y: s.y, life: 1.6, strength: 1, gold: true });
+  }
   if (S.end >= TOTAL_ENDS) {
     S.phase = 'matchOver';
     S.winner = S.score[0] === S.score[1] ? -1 : (S.score[0] > S.score[1] ? 0 : 1);

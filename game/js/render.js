@@ -251,6 +251,53 @@ function drawPanel() {
   }));
 }
 
+/* Plain-language how-to, on the sheet while a human is lining up a throw:
+   move to aim, hold to charge, release to throw, hold to sweep. */
+function drawGuide() {
+  if (!(S.phase === 'aim' || S.phase === 'charge') || !isHumanTurn()) return;
+  const steps = ['① Move to aim', '② Hold to charge', '③ Release to throw', '④ Hold S to sweep'];
+  const w = 648, x = SHEET.x + (SHEET.w - w) / 2, y = SHEET.y + 14;
+  rr(x, y, w, 38, 19);
+  ctx.fillStyle = 'rgba(8,32,50,.86)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(143,216,232,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+  steps.forEach((label, i) => {
+    const active = (S.phase === 'aim' && i <= 1) || (S.phase === 'charge' && i === 2);
+    text(label, x + 86 + i * 162, y + 20, 15.5, active ? '#ffd98a' : '#d7eefb', 'center', 800);
+  });
+}
+
+function drawImpacts() {
+  for (const p of S.impacts) {
+    const t = Math.max(0, Math.min(1, p.life));
+    const r = STONE_R + (1 - t) * (34 + p.strength * 46);
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.strokeStyle = p.gold
+      ? 'rgba(255,196,64,' + (t * 0.95) + ')'
+      : 'rgba(255,255,255,' + (t * 0.85) + ')';
+    ctx.lineWidth = 2 + p.strength * 3.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.62, 0, 7);
+    ctx.strokeStyle = p.gold
+      ? 'rgba(255,230,160,' + (t * 0.7) + ')'
+      : 'rgba(180,225,250,' + (t * 0.55) + ')';
+    ctx.lineWidth = 2; ctx.stroke();
+  }
+}
+
+/* Counting stones keep a pulsing gold halo and a +1 badge on the score
+   screen, so it is obvious exactly which stones scored. */
+function drawScoringStones() {
+  if (S.phase !== 'endScore' && S.phase !== 'matchOver') return;
+  for (const s of S.scoringStones) {
+    if (s.dead) continue;
+    ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R + 8 + Math.sin(S.time * 5) * 2.5, 0, 7);
+    ctx.strokeStyle = '#ffc440'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x + STONE_R, s.y - STONE_R, 13, 0, 7);
+    ctx.fillStyle = '#ffc440'; ctx.fill();
+    ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2; ctx.stroke();
+    text('+1', s.x + STONE_R, s.y - STONE_R + 1, 13, '#4a2f00', 'center', 900);
+  }
+}
+
 function drawFooter() {
   rr(56, 652, 1192, 54, 14);
   ctx.fillStyle = 'rgba(8,32,50,.72)'; ctx.fill();
@@ -267,7 +314,7 @@ function drawFooter() {
 
 function drawOverlay() {
   if (S.phase !== 'endScore' && S.phase !== 'matchOver') return;
-  ctx.fillStyle = 'rgba(5,18,30,.45)'; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
+  ctx.fillStyle = 'rgba(5,18,30,.30)'; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
   const cx = SHEET.x + SHEET.w / 2, cy = HOUSE.y - 10;
   rr(cx - 300, cy - 118, 600, 236, 24);
   ctx.fillStyle = 'rgba(8,32,50,.93)'; ctx.fill();
@@ -309,9 +356,12 @@ function render() {
     }
     drawStone(s.x, s.y, s.team, s.rot);
   }
+  drawImpacts();
+  drawGuide();
   drawPanel();
   drawFooter();
   drawOverlay();
+  drawScoringStones();
   ctx.restore();
 }
 

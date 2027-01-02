@@ -1,7 +1,23 @@
-// Aurora Sheet: staged demo scenes (?scene=sweep|score|ai) and the main loop.
-// Optional staged scenes for screenshots / demos: ?scene=sweep|score|ai
+// Aurora Sheet: staged demo scenes (?scene=cover|sweep|score|ai) and the main loop.
+// Optional staged scenes for screenshots / demos: ?scene=cover|sweep|score|ai
 function stageScene(name) {
   const put = (x, y, team) => S.stones.push({ x, y, vx: 0, vy: 0, team, spin: 1, moving: false, dead: false, touched: true, rot: x / 90, trail: [] });
+  if (name === 'cover') {
+    // Cover shot: Coral lining up the last draw, both teams in the house,
+    // the swept trail from the previous stone still on the ice.
+    put(HOUSE.x - 14, HOUSE.y - 30, 0); put(HOUSE.x + 38, HOUSE.y + 26, 1);
+    put(HOUSE.x - 78, HOUSE.y + 52, 1); put(HOUSE.x - 148, HOUSE.y - 58, 0);
+    put(HOUSE.x + 66, HOUSE.y - 52, 0);
+    S.thrown = [3, 4]; S.score = [2, 1]; S.end = 3; S.endScores = [{ a: 2, b: 0 }, { a: 0, b: 1 }];
+    S.turn = 0; S.hammer = 0; S.phase = 'aim'; S.aimAngle = -0.028; S.spin = 1; S.power = 46;
+    for (let i = 0; i < 34; i++) {
+      const x = 700 - i * 11, y = 402 - i * 1.5 + Math.sin(i * 0.9) * 12;
+      S.brushTrail.push({ x, y, life: 1 - i / 40, team: 0, ang: 0.12 });
+    }
+    S.message = 'Coral has the hammer — last stone';
+    S.messageSub = 'Draw to the button to win the end.';
+    return;
+  }
   if (name === 'sweep' || name === 'score' || name === 'ai') {
     put(HOUSE.x - 18, HOUSE.y - 26, 0); put(HOUSE.x + 34, HOUSE.y + 30, 1);
     put(HOUSE.x - 86, HOUSE.y + 44, 1); put(HOUSE.x - 150, HOUSE.y - 60, 0);

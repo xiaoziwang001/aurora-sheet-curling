@@ -80,7 +80,14 @@ function collide() {
       // A struck stone keeps a little of the shooter's curl.
       b.spin = a.spin * 0.6; a.spin *= 0.7;
       sndHit(Math.abs(along));
-      if (Math.abs(along) > 150) S.shake = Math.min(5, Math.abs(along) / 60);
+      // Impact feedback: an expanding ring at the contact point, plus a
+      // short screen shake scaled by how hard the stones met.
+      const hit = Math.abs(along);
+      if (hit > 35) {
+        S.impacts.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, life: 1, strength: Math.min(1, hit / 320) });
+        if (S.impacts.length > 14) S.impacts.shift();
+      }
+      if (hit > 90) S.shake = Math.min(6, hit / 55);
     }
   }
 }
